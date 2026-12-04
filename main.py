@@ -149,8 +149,17 @@ async def leaderboard(interaction: discord.Interaction):
     messageEmbed = discord.Embed(colour=joinColour)
     messageEmbed.title = f"losecord↑ XP leaderboard:"
     messageEmbed.description = levelDataStr
+
+    buttonView = discord.ui.View(timeout=300)  # buttons time out after 5 minutes
+
+    buttonBack = discord.ui.Button(style=discord.ButtonStyle.gray, emoji=":arrow_left:", label="page_back", custom_id="back")
+    buttonForward = discord.ui.Button(style=discord.ButtonStyle.gray, emoji=":arrow_right:", label="page_forward", custom_id="forward")
+    buttons = [buttonBack, buttonForward]
+
+    for button in buttons:
+        buttonView.add_item(button)
     
-    await interaction.response.send_message(embed=messageEmbed)
+    await interaction.response.send_message(embed=messageEmbed, view=buttonView)
 
 # when any message gets reacted to
 @client.event
