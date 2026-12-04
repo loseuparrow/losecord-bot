@@ -145,52 +145,52 @@ def returnLeaderboardPage(page):
 
         leaderboardStr += f"<@{userID}>: Level {level} ({xpPercentFormated(xp, level)})\n"
 
-    leaderboardStr += f"page ({page}/{math.floor(len(memberXPdict) / 10)})"
+    leaderboardStr += f"page ({page}/{math.ceil(len(memberXPdict) / 10)})"
 
     return leaderboardStr
+
+# random kid on stackoverflow pls save me pls pls pls
+class PaginationView(discord.ui.View):
+    def __init__(self):
+        super().__init__()
+        
+        self.page = 1
+        self.totalPages = math.ceil(len(memberXPdict) / 10)
+
+    @discord.ui.button(style=discord.ButtonStyle.gray, emoji="⬅️", label="previous page", custom_id="previous")
+    async def previousButton(self, button: discord.ui.Button, interaction: discord.Interaction):
+        if self.page > 1:
+            self.page -= 1
+
+            embed = interaction.message.embeds[0]
+            embed.description = returnLeaderboardPage(self.page)
+
+            await interaction.response.edit_message(embed=embed)
+        else:
+            await interaction.response.defer()
+
+    @discord.ui.button(style=discord.ButtonStyle.gray, emoji="➡️", label="next page", custom_id="next")
+    async def nextButton(self, button: discord.ui.Button, interaction: discord.Interaction):
+        if self.page < self.totalPages:
+            self.page += 1
+
+            embed = interaction.message.embeds[0]
+            embed.description = returnLeaderboardPage(self.page)
+
+            await interaction.response.edit_message(embed=embed)
+        else:
+            await interaction.response.defer()
 
 # check the level leaderboard
 @tree.command(name="leaderboard",
               description=f"check the XP leaderboard",
               guild=discord.Object(id=serverId))
 async def leaderboard(interaction: discord.Interaction):
-    currentPage = 1
-    leaderboardStr = returnLeaderboardPage(currentPage)
-
     messageEmbed = discord.Embed(colour=joinColour)
     messageEmbed.title = f"losecord↑ XP leaderboard:"
-    messageEmbed.description = leaderboardStr
+    messageEmbed.description = returnLeaderboardPage(1)
 
-    buttonView = discord.ui.View(timeout=300)  # buttons time out after 5 minutes
-
-    buttonPrevious = discord.ui.Button(style=discord.ButtonStyle.gray, emoji="⬅️", label="previous page", custom_id="previous")
-    buttonNext = discord.ui.Button(style=discord.ButtonStyle.gray, emoji="➡️", label="next page", custom_id="next")
-
-    async def buttonPreviousInteraction(buttonInteraction):
-        nonlocal currentPage
-
-        if currentPage == 1:
-            await buttonInteraction.response.send_message("already on page 1", ephemeral=True)
-            return
-        
-        currentPage -= 1
-
-        await messageEmbed.description = returnLeaderboardPage(currentPage)
-        await buttonInteraction.response.edit_message(embed=messageEmbed, view=buttonView)
-
-    async def buttonNextInteraction(buttonInteraction):
-        nonlocal currentPage
-        currentPage += 1
-
-        await messageEmbed.description = returnLeaderboardPage(currentPage)
-        await buttonInteraction.response.edit_message(embed=messageEmbed, view=buttonView)
-
-    buttonPrevious.callback = buttonPreviousInteraction
-    buttonNext.callback = buttonNextInteraction
-    buttonView.add_item(buttonPrevious)
-    buttonView.add_item(buttonNext)
-
-    await interaction.response.send_message(embed=messageEmbed, view=buttonView)
+    await interaction.response.send_message(embed=messageEmbed, view=PaginationView())
 
 # when any message gets reacted to
 @client.event
