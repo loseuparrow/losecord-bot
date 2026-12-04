@@ -132,29 +132,30 @@ async def level(interaction: discord.Interaction, member: Optional[discord.Membe
 
     await interaction.response.send_message(embed=messageEmbed)
 
-def returnLeaderboardPage(page):
+# makes and returns leaderboard embed from page
+def returnLeaderboardEmbed(page):
     sortedXPdict = sorted(memberXPdict.items(), key=lambda item: (-item[1][1], -item[1][0]))
 
     lowerbound = (page - 1) * 10
     upperbound = page * 10
 
-    # makes leaderboard content
     pageDescription = ""
+    levelNumber = lowerbound
     for userID, levelData in sortedXPdict[lowerbound:upperbound]:
         xp, level = levelData
 
-        pageDescription += f"<@{userID}>: Level {level} ({xpPercentFormated(xp, level)})\n"
+        levelNumber += 1
+        pageDescription += f"{levelNumber} - <@{userID}>: Level {level} ({xpPercentFormated(xp, level)})\n"
 
     pageFooter = f"\npage ({page}/{math.ceil(len(memberXPdict) / 10)})"
-
-    # gets page colour
-    # ik i could prob could this better BUT I DONT CARE, IT WORKS AND THATS ALL THAT MATTERS
     pageColour = returnLevelColour(sortedXPdict[lowerbound][1][1])
-    
-    return pageDescription, pageColour, pageFooter
 
-# REMEMBER TO CLEAN  UP THIS CODE CUZ I SHOULDNT BE REPEAT THIS MUCH STUFF YUPPPPP
-# random kid on stackoverflow pls save me pls pls pls
+    leaderboardEmbed = discord.Embed(colour=pageColour, description=pageDescription, title=f"losecord↑ XP leaderboard:")
+    leaderboardEmbed.set_footer(pageFooter)
+    
+    return leaderboardEmbed
+
+# leaderboard previous and next buttons
 class PaginationView(discord.ui.View):
     def __init__(self):
         super().__init__()
@@ -167,14 +168,9 @@ class PaginationView(discord.ui.View):
         if self.page > 1:
             self.page -= 1
 
-            pageDescription, pageColour, pageFooter = returnLeaderboardPage(self.page)
-                        
-            messageEmbed = interaction.message.embeds[0]
-            messageEmbed.description = pageDescription
-            messageEmbed.colour = pageColour
-            messageEmbed.set_footer(text=pageFooter)
+            leaderboardEmbed = returnLeaderboardEmbed(self.page)
 
-            await interaction.response.edit_message(embed=messageEmbed)
+            await interaction.response.edit_message(embed=leaderboardEmbed)
         else:
             await interaction.response.defer()
 
@@ -183,14 +179,9 @@ class PaginationView(discord.ui.View):
         if self.page < self.totalPages:
             self.page += 1
 
-            pageDescription, pageColour, pageFooter = returnLeaderboardPage(self.page)
+            leaderboardEmbed = returnLeaderboardEmbed(self.page)
             
-            messageEmbed = interaction.message.embeds[0]
-            messageEmbed.description = pageDescription
-            messageEmbed.colour = pageColour
-            messageEmbed.set_footer(text=pageFooter)
-
-            await interaction.response.edit_message(embed=messageEmbed)
+            await interaction.response.edit_message(embed=leaderboardEmbed)
         else:
             await interaction.response.defer()
 
@@ -199,13 +190,9 @@ class PaginationView(discord.ui.View):
               description=f"check the XP leaderboard",
               guild=discord.Object(id=serverId))
 async def leaderboard(interaction: discord.Interaction):
-    pageDescription, pageColour, pageFooter = returnLeaderboardPage(1)
+    leaderboardEmbed = returnLeaderboardEmbed(1)
 
-    messageEmbed = discord.Embed(colour=pageColour, description=pageDescription)
-    messageEmbed.set_footer(text=pageFooter)
-    messageEmbed.title = f"losecord↑ XP leaderboard:"
-
-    await interaction.response.send_message(embed=messageEmbed, view=PaginationView())
+    await interaction.response.send_message(embed=leaderboardEmbed, view=PaginationView())
 
 # when any message gets reacted to
 @client.event
