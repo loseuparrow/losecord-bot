@@ -152,8 +152,8 @@ async def leaderboard(interaction: discord.Interaction):
 
     buttonView = discord.ui.View(timeout=300)  # buttons time out after 5 minutes
 
-    buttonBack = discord.ui.Button(style=discord.ButtonStyle.gray, emoji=":arrow_left:", label="page_back", custom_id="back")
-    buttonForward = discord.ui.Button(style=discord.ButtonStyle.gray, emoji=":arrow_right:", label="page_forward", custom_id="forward")
+    buttonBack = discord.ui.Button(style=discord.ButtonStyle.gray, emoji="⬅️", label="page_back", custom_id="back")
+    buttonForward = discord.ui.Button(style=discord.ButtonStyle.gray, emoji="➡️", label="page_forward", custom_id="forward")
     buttons = [buttonBack, buttonForward]
 
     for button in buttons:
