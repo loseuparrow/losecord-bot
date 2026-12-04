@@ -167,6 +167,8 @@ async def leaderboard(interaction: discord.Interaction):
     buttonNext = discord.ui.Button(style=discord.ButtonStyle.gray, emoji="➡️", label="next page", custom_id="next")
 
     async def buttonPreviousInteraction(buttonInteraction):
+        nonlocal currentPage
+
         if currentPage == 1:
             await buttonInteraction.response.send_message("already on page 1", ephemeral=True)
             return
@@ -177,6 +179,7 @@ async def leaderboard(interaction: discord.Interaction):
         await buttonInteraction.response.edit_message(embed=messageEmbed, view=buttonView)
 
     async def buttonNextInteraction(buttonInteraction):
+        nonlocal currentPage
         currentPage += 1
 
         await messageEmbed.description = returnLeaderboardPage(currentPage)
