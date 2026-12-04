@@ -145,7 +145,7 @@ def returnLeaderboardPage(page):
 
         leaderboardStr += f"<@{userID}>: Level {level} ({xpPercentFormated(xp, level)})\n"
 
-    leaderboardStr += f"page ({page}/{math.ceil(len(memberXPdict) / 10)})"
+    leaderboardStr += f"\npage ({page}/{math.ceil(len(memberXPdict) / 10)})"
 
     return leaderboardStr
 
@@ -153,12 +153,12 @@ def returnLeaderboardPage(page):
 class PaginationView(discord.ui.View):
     def __init__(self):
         super().__init__()
-        
+
         self.page = 1
         self.totalPages = math.ceil(len(memberXPdict) / 10)
 
     @discord.ui.button(style=discord.ButtonStyle.gray, emoji="⬅️", label="previous page", custom_id="previous")
-    async def previousButton(self, button: discord.ui.Button, interaction: discord.Interaction):
+    async def callback(self, button: discord.ui.Button, interaction: discord.Interaction):
         if self.page > 1:
             self.page -= 1
 
@@ -170,7 +170,7 @@ class PaginationView(discord.ui.View):
             await interaction.response.defer()
 
     @discord.ui.button(style=discord.ButtonStyle.gray, emoji="➡️", label="next page", custom_id="next")
-    async def nextButton(self, button: discord.ui.Button, interaction: discord.Interaction):
+    async def callback(self, button: discord.ui.Button, interaction: discord.Interaction):
         if self.page < self.totalPages:
             self.page += 1
 
