@@ -12,6 +12,7 @@ tree = discord.app_commands.CommandTree(client)
 
 welcomeChannelId = 1567199477306237009
 botChannelId = 1567205782607368252
+botLogsChannelId = 1567200175510786188
 memberLastMessage = {}
 memberXPdict = {}
 
@@ -132,7 +133,7 @@ async def level(interaction: discord.Interaction, member: Optional[discord.Membe
 
     await interaction.response.send_message(embed=messageEmbed)
 
-# makes and returns leaderboard embed from page
+# makes and returns leaderboard embed from page number
 def returnLeaderboardEmbed(page):
     sortedXPdict = sorted(memberXPdict.items(), key=lambda item: (-item[1][1], -item[1][0]))
 
@@ -205,6 +206,18 @@ async def leaderboard(interaction: discord.Interaction):
     leaderboardEmbed = returnLeaderboardEmbed(1)
 
     await interaction.response.send_message(embed=leaderboardEmbed, view=PaginationView())
+
+# when message gets deleted
+@client.event
+async def on_message_delete(message):
+    channel = client.get_channel(botLogsChannelId)
+    author = message.author
+
+    messageEmbed = discord.Embed(colour=leaveColour)
+    messageEmbed.title = f"**{author.name}** deleted a message"
+    messageEmbed.description = message.content
+
+    welcomeMessage = await channel.send(embed=messageEmbed)
 
 # when any message gets reacted to
 @client.event
