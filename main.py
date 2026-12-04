@@ -163,7 +163,7 @@ class PaginationView(discord.ui.View):
         self.page = 1
         self.totalPages = math.ceil(len(memberXPdict) / 10)
 
-    @discord.ui.button(style=discord.ButtonStyle.gray, emoji="⬅️", label="previous", custom_id="previous")
+    @discord.ui.button(style=discord.ButtonStyle.gray, emoji="⬅️", custom_id="previous")
     async def previousButton(self, interaction: discord.Interaction, button: discord.ui.Button):
         if self.page > 1:
             self.page -= 1
@@ -174,7 +174,7 @@ class PaginationView(discord.ui.View):
         else:
             await interaction.response.defer()
 
-    @discord.ui.button(style=discord.ButtonStyle.gray, emoji="➡️", label="next", custom_id="next")
+    @discord.ui.button(style=discord.ButtonStyle.gray, emoji="➡️", custom_id="next")
     async def nextButton(self, interaction: discord.Interaction, button: discord.ui.Button):
         if self.page < self.totalPages:
             self.page += 1
