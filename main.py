@@ -1,4 +1,4 @@
-import discord, time, requests, math, os
+import discord, time, requests, math, os, datetime
 from discord.ext import tasks
 from typing import Optional
 
@@ -126,10 +126,10 @@ async def level(interaction: discord.Interaction, member: Optional[discord.Membe
 
     messageEmbed = discord.Embed(colour=returnLevelColour(level))
     messageEmbed.title = f"{member.display_name} ({member.name}) stats:"
-    messageEmbed.description = f"\
-        Level: {level}\n\
-        XP: {xp * 10}/{XPneededToLevelUp(level) * 10} ({xpPercentFormated(xp, level)})\n\
-        {xpBar}"
+    messageEmbed.description = (
+        f"Level: {level}\n"
+        f"XP: {xp * 10}/{XPneededToLevelUp(level) * 10} ({xpPercentFormated(xp, level)})\n"
+        f"{xpBar}")
 
     await interaction.response.send_message(embed=messageEmbed)
 
@@ -148,7 +148,7 @@ def returnLeaderboardEmbed(page):
         levelNumber += 1
         pageDescription += f"{levelNumber} - <@{userID}>: Level {level} ({xpPercentFormated(xp, level)})\n"
 
-    pageFooter = f"\npage ({page}/{math.ceil(len(memberXPdict) / 10)})"
+    pageFooter = f"page ({page}/{math.ceil(len(memberXPdict) / 10)})"
     pageColour = returnLevelColour(sortedXPdict[lowerbound][1][1])
 
     leaderboardEmbed = discord.Embed(colour=pageColour, description=pageDescription, title=f"losecord↑ XP leaderboard:")
@@ -210,6 +210,7 @@ async def leaderboard(interaction: discord.Interaction):
 # when message gets deleted
 @client.event
 async def on_message_delete(message):
+    deleted_at = datetime.datetime
     botLogsChannel = client.get_channel(botLogsChannelId)
 
     messageEmbed = discord.Embed(colour=leaveColour)
@@ -217,7 +218,9 @@ async def on_message_delete(message):
     messageEmbed.description=(
         f"User: {message.author.mention} ({message.author.name})\n"
         f"Channel: {message.channel.mention}\n"
-        f"Message: ```{message.content}```\n")
+        f"Created at: {message.created_at}\n"
+        f"Deleted at: {message.deleted_at}\n"
+        f"Message: `{message.content}`")
 
     await botLogsChannel.send(embed=messageEmbed)
 
