@@ -133,24 +133,31 @@ async def level(interaction: discord.Interaction, member_at: Optional[discord.Me
 
     await interaction.response.send_message(embed=messageEmbed)
 
+def returnLeaderboardPage(page):
+    memberXPdictTemp = dict(sorted(memberXPdict.items(), key=lambda item: (-item[1][1], -item[1][0])))
+
+    lowerbound = (page - 1) * 10
+    upperbound = page * 10
+
+    leaderboardStr = ""
+    for userID, levelData in list(memberXPdictTemp.items())[lowerbound:upperbound]:
+        xp, level = levelData
+
+        leaderboardStr += f"<@{userID}>: Level {level} ({xpPercentFormated(xp, level)})\n"
+
+    return leaderboardStr
+
 # check the level leaderboard
 @tree.command(name="leaderboard",
               description=f"check the XP leaderboard",
               guild=discord.Object(id=serverId))
 async def leaderboard(interaction: discord.Interaction):
-    memberXPdictTemp = dict(sorted(memberXPdict.items(), key=lambda item: (-item[1][1], -item[1][0])))
-
     currentPage = 1
-
-    levelDataStr = ""
-    for userID, levelData in list(memberXPdictTemp.items())[:10]:
-        xp, level = levelData
-
-        levelDataStr += f"<@{userID}>: Level {level} ({xpPercentFormated(xp, level)})\n"
+    leaderboardStr = returnLeaderboardPage(currentPage)
 
     messageEmbed = discord.Embed(colour=joinColour)
     messageEmbed.title = f"losecord↑ XP leaderboard:"
-    messageEmbed.description = levelDataStr
+    messageEmbed.description = leaderboardStr
 
     buttonView = discord.ui.View(timeout=300)  # buttons time out after 5 minutes
 
@@ -158,10 +165,16 @@ async def leaderboard(interaction: discord.Interaction):
     buttonNext = discord.ui.Button(style=discord.ButtonStyle.gray, emoji="➡️", label="next page", custom_id="next")
 
     async def buttonPreviousInteraction(buttonInteraction):
-        await buttonInteraction.response.send_message("previous page button pressed")
+        if currentPage == 1:
+            await buttonInteraction.response.send_message("already on page 1", ephemeral=True)
+            return
+        
+        currentPage -= 1
+        await originalMessage.edit_message(content=returnLeaderboardPage(currentPage))
 
     async def buttonNextInteraction(buttonInteraction):
-        await buttonInteraction.response.send_message("next page button pressed")
+        currentPage += 1
+        await originalMessage.edit_message(content=returnLeaderboardPage(currentPage))
 
     buttonPrevious.callback = buttonPreviousInteraction
     buttonNext.callback = buttonNextInteraction
@@ -169,7 +182,7 @@ async def leaderboard(interaction: discord.Interaction):
     for button in [buttonPrevious, buttonNext]:
         buttonView.add_item(button)
 
-    await interaction.response.send_message(embed=messageEmbed, view=buttonView)
+    originalMessage = await interaction.response.send_message(embed=messageEmbed, view=buttonView)
 
 # when any message gets reacted to
 @client.event
