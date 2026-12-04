@@ -105,12 +105,12 @@ async def ping(interaction: discord.Interaction):
 @tree.command(name="level",
               description=f"check your level progress",
               guild=discord.Object(id=serverId))
-@discord.app_commands.describe(member_at="(optional)")
-async def level(interaction: discord.Interaction, member_at: Optional[discord.Member] = None):
-    if not member_at:
+@discord.app_commands.describe(member="(optional)")
+async def level(interaction: discord.Interaction, member: Optional[discord.Member] = None):
+    if not member:
         userId = interaction.user.id
     else:
-        userId = member_at.id
+        userId = member.id
 
     member = discord.utils.get(interaction.guild.members, id=userId)
 
@@ -124,12 +124,11 @@ async def level(interaction: discord.Interaction, member_at: Optional[discord.Me
     xpBar = f"`{barFilled * "█"}{(20 - barFilled) * "░"}`"
 
     messageEmbed = discord.Embed(colour=returnLevelColour(level))
-    messageEmbed.title = f"{member.name} stats:"
+    messageEmbed.title = f"{member.display_name} ({member.name}) stats:"
     messageEmbed.description = f"\
         Level: {level}\n\
-        XP: {xp * 10}/{XPneededToLevelUp(level) * 10}\n\
-        {xpBar}\n\
-        ({xpPercentFormated(xp, level)})"
+        XP: {xp * 10}/{XPneededToLevelUp(level) * 10} ({xpPercentFormated(xp, level)})\n\
+        {xpBar}"
 
     await interaction.response.send_message(embed=messageEmbed)
 
