@@ -133,7 +133,7 @@ async def level(interaction: discord.Interaction, member: Optional[discord.Membe
     await interaction.response.send_message(embed=messageEmbed)
 
 def returnLeaderboardPage(page):
-    sortedXPdict = dict(sorted(memberXPdict.items(), key=lambda item: (-item[1][1], -item[1][0])))
+    sortedXPdict = sorted(memberXPdict.items(), key=lambda item: (-item[1][1], -item[1][0]))
 
     lowerbound = (page - 1) * 10
     upperbound = page * 10
@@ -149,7 +149,7 @@ def returnLeaderboardPage(page):
 
     # gets page colour
     # ik i could prob could this better BUT I DONT CARE, IT WORKS AND THATS ALL THAT MATTERS
-    pageColour = returnLevelColour(sortedXPdict[lowerbound:lowerbound + 1]["userLevel"])
+    pageColour = returnLevelColour(sortedXPdict[lowerbound][1][1])
     
     return pageDescription, pageColour, pageFooter
 
@@ -171,7 +171,7 @@ class PaginationView(discord.ui.View):
             messageEmbed = interaction.message.embeds[0]
             messageEmbed.description = pageDescription
             messageEmbed.colour = pageColour
-            messageEmbed.footer = pageFooter
+            messageEmbed.set_footer(text=pageFooter)
 
             await interaction.response.edit_message(embed=messageEmbed)
         else:
@@ -187,7 +187,7 @@ class PaginationView(discord.ui.View):
             messageEmbed = interaction.message.embeds[0]
             messageEmbed.description = pageDescription
             messageEmbed.colour = pageColour
-            messageEmbed.footer = pageFooter
+            messageEmbed.set_footer(text=pageFooter)
 
             await interaction.response.edit_message(embed=messageEmbed)
         else:
@@ -198,9 +198,10 @@ class PaginationView(discord.ui.View):
               description=f"check the XP leaderboard",
               guild=discord.Object(id=serverId))
 async def leaderboard(interaction: discord.Interaction):
-    pageDescription, pageColour, pageFooter = returnLeaderboardPage
+    pageDescription, pageColour, pageFooter = returnLeaderboardPage(1)
 
-    messageEmbed = discord.Embed(colour=pageColour, description=pageDescription, footer=pageFooter)
+    messageEmbed = discord.Embed(colour=pageColour, description=pageDescription)
+    messageEmbed.set_footer(text=pageFooter)
     messageEmbed.title = f"losecord↑ XP leaderboard:"
 
     await interaction.response.send_message(embed=messageEmbed, view=PaginationView())
