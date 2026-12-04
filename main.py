@@ -151,7 +151,7 @@ def returnLeaderboardEmbed(page):
     pageColour = returnLevelColour(sortedXPdict[lowerbound][1][1])
 
     leaderboardEmbed = discord.Embed(colour=pageColour, description=pageDescription, title=f"losecord↑ XP leaderboard:")
-    leaderboardEmbed.set_footer(pageFooter)
+    leaderboardEmbed.set_footer(text=pageFooter)
     
     return leaderboardEmbed
 
