@@ -164,7 +164,7 @@ class PaginationView(discord.ui.View):
         self.totalPages = math.ceil(len(memberXPdict) / 10)
 
     @discord.ui.button(style=discord.ButtonStyle.gray, emoji="⏪", custom_id="first")
-    async def previousButton(self, interaction: discord.Interaction, button: discord.ui.Button):
+    async def firstButton(self, interaction: discord.Interaction, button: discord.ui.Button):
         leaderboardEmbed = returnLeaderboardEmbed(1)
 
         await interaction.response.edit_message(embed=leaderboardEmbed)
@@ -192,7 +192,7 @@ class PaginationView(discord.ui.View):
             await interaction.response.defer()
 
     @discord.ui.button(style=discord.ButtonStyle.gray, emoji="⏩", custom_id="last")
-    async def previousButton(self, interaction: discord.Interaction, button: discord.ui.Button):
+    async def lastButton(self, interaction: discord.Interaction, button: discord.ui.Button):
         leaderboardEmbed = returnLeaderboardEmbed(self.totalPages)
 
         await interaction.response.edit_message(embed=leaderboardEmbed)
