@@ -214,8 +214,8 @@ async def on_message_delete(message):
     author = message.author
 
     messageEmbed = discord.Embed(colour=leaveColour)
-    messageEmbed.title = f"**{author.name}** deleted a message"
-    messageEmbed.description = message.content
+    messageEmbed.title = f"<@{author.id}> ({author.name}) deleted a message"
+    messageEmbed.description = {message.content}
 
     welcomeMessage = await channel.send(embed=messageEmbed)
 
