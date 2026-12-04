@@ -210,16 +210,16 @@ async def leaderboard(interaction: discord.Interaction):
 # when message gets deleted
 @client.event
 async def on_message_delete(message):
-    deleted_at = datetime.datetime
+    deleted_at = datetime.datetime.now(datetime.timezone.utc)
     botLogsChannel = client.get_channel(botLogsChannelId)
 
     messageEmbed = discord.Embed(colour=leaveColour)
-    messageEmbed.title = f"Message deleted:"
+    messageEmbed.title = f"Message deleted"
     messageEmbed.description=(
         f"User: {message.author.mention} ({message.author.name})\n"
         f"Channel: {message.channel.mention}\n"
-        f"Created at: {message.created_at}\n"
-        f"Deleted at: {message.deleted_at}\n"
+        f"Created at: <t:{int(message.created_at.timestamp())}:S>\n"
+        f"Deleted at: <t:{int(deleted_at.timestamp())}:S>\n"
         f"Message: `{message.content}`")
 
     await botLogsChannel.send(embed=messageEmbed)
