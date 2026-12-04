@@ -163,6 +163,12 @@ class PaginationView(discord.ui.View):
         self.page = 1
         self.totalPages = math.ceil(len(memberXPdict) / 10)
 
+    @discord.ui.button(style=discord.ButtonStyle.gray, emoji="⏪", custom_id="first")
+    async def previousButton(self, interaction: discord.Interaction, button: discord.ui.Button):
+        leaderboardEmbed = returnLeaderboardEmbed(1)
+
+        await interaction.response.edit_message(embed=leaderboardEmbed)
+
     @discord.ui.button(style=discord.ButtonStyle.gray, emoji="⬅️", custom_id="previous")
     async def previousButton(self, interaction: discord.Interaction, button: discord.ui.Button):
         if self.page > 1:
@@ -184,6 +190,12 @@ class PaginationView(discord.ui.View):
             await interaction.response.edit_message(embed=leaderboardEmbed)
         else:
             await interaction.response.defer()
+
+    @discord.ui.button(style=discord.ButtonStyle.gray, emoji="⏩", custom_id="last")
+    async def previousButton(self, interaction: discord.Interaction, button: discord.ui.Button):
+        leaderboardEmbed = returnLeaderboardEmbed(self.totalPages)
+
+        await interaction.response.edit_message(embed=leaderboardEmbed)
 
 # check the level leaderboard
 @tree.command(name="leaderboard",
